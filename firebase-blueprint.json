@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "AgentProfile": {
+      "title": "AgentProfile",
+      "description": "Authenticated learner profile storing XP, rank, streak, badges, and completed missions/modules.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "callsign": {
+          "type": "string",
+          "description": "Agent display callsign."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Active training streak counter."
+        },
+        "rankTitle": {
+          "type": "string",
+          "description": "Current hacker rank label derived from XP."
+        },
+        "completedMissions": {
+          "type": "array",
+          "description": "List of completed mission unit IDs."
+        },
+        "completedModules": {
+          "type": "array",
+          "description": "List of completed Learn module IDs."
+        },
+        "unlockedBadges": {
+          "type": "array",
+          "description": "List of unlocked badge IDs."
+        },
+        "commandsExecuted": {
+          "type": "integer",
+          "description": "Total simulated terminal commands executed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "callsign",
+        "xp",
+        "streak",
+        "rankTitle",
+        "completedMissions",
+        "completedModules",
+        "unlockedBadges",
+        "commandsExecuted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MissionProgress": {
+      "title": "MissionProgress",
+      "description": "Per-mission progress tracking phased steps (SCAN, ANALYZE, EXPLOIT) and discovered network nodes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "missionId": {
+          "type": "string",
+          "description": "Mission identifier (e.g. SIM_UNIT_01)."
+        },
+        "currentStepIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the active step."
+        },
+        "solvedSteps": {
+          "type": "integer",
+          "description": "Count of solved steps in this mission."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether all steps in this mission are complete."
+        },
+        "discoveredNodes": {
+          "type": "integer",
+          "description": "Number of revealed nodes in the Network Map."
+        },
+        "lastCommand": {
+          "type": "string",
+          "description": "Most recent terminal command executed for this mission."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "missionId",
+        "currentStepIndex",
+        "solvedSteps",
+        "completed",
+        "discoveredNodes",
+        "lastCommand",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/AgentProfile" },
+      "description": "User profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/missionProgress/{missionId}": {
+      "schema": { "$ref": "#/entities/MissionProgress" },
+      "description": "User-scoped mission progress documents."
+    }
+  }
+}

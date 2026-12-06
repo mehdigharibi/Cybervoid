@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">CyberLab</string>
+    <string name="range_disclaimer">Authorized training range. Fictional targets — for practice only.</string>
+    <string name="nav_missions">Missions</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_mentor">Neural AI</string>
+    <string name="nav_profile">Rank</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Disconnect</string>
+    <string name="auth_subtitle">Authorized Cybersecurity Training Range</string>
+    <string name="auth_description">Master ethical reconnaissance, vulnerability analysis, and exploitation inside a 100% simulated sandbox. Sync your XP, rank, and badges securely.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "CyberLab",
+  "description": "Interactive cyberpunk cybersecurity training simulator with phased terminal missions (SCAN, ANALYZE, EXPLOIT), rank progression, XP & badges, learning modules, and AI Neural Mentor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

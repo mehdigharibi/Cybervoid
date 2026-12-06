@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringList(listVal, maxLen) {
+      return listVal is list &&
+             listVal.size() <= maxLen &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidAgentProfile(data, userId) {
+      return data.userId == userId &&
+             data.callsign is string && data.callsign.size() >= 2 && data.callsign.size() <= 30 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+             data.streak is int && data.streak >= 0 && data.streak <= 10000 &&
+             data.rankTitle is string && data.rankTitle.size() >= 3 && data.rankTitle.size() <= 40 &&
+             isBoundedStringList(data.completedMissions, 50) &&
+             isBoundedStringList(data.completedModules, 50) &&
+             isBoundedStringList(data.unlockedBadges, 50) &&
+             data.commandsExecuted is int && data.commandsExecuted >= 0 && data.commandsExecuted <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMissionProgress(data, userId, missionId) {
+      return data.userId == userId &&
+             data.missionId == missionId &&
+             data.currentStepIndex is int && data.currentStepIndex >= 0 && data.currentStepIndex <= 10 &&
+             data.solvedSteps is int && data.solvedSteps >= 0 && data.solvedSteps <= 10 &&
+             data.completed is bool &&
+             data.discoveredNodes is int && data.discoveredNodes >= 1 && data.discoveredNodes <= 10 &&
+             data.lastCommand is string && data.lastCommand.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'callsign', 'xp', 'streak', 'rankTitle',
+                         'completedMissions', 'completedModules', 'unlockedBadges',
+                         'commandsExecuted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'callsign', 'xp', 'streak', 'rankTitle',
+                         'completedMissions', 'completedModules', 'unlockedBadges',
+                         'commandsExecuted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAgentProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidAgentProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'callsign', 'xp', 'streak', 'rankTitle',
+                         'completedMissions', 'completedModules', 'unlockedBadges',
+                         'commandsExecuted', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /missionProgress/{missionId} {
+        allow get: if isOwner(userId) && isValidId(missionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(missionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'missionId', 'currentStepIndex', 'solvedSteps',
+                           'completed', 'discoveredNodes', 'lastCommand',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'missionId', 'currentStepIndex', 'solvedSteps',
+                           'completed', 'discoveredNodes', 'lastCommand',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMissionProgress(incoming(), userId, missionId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(missionId) &&
+                         isValidMissionProgress(incoming(), userId, missionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().missionId == existing().missionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'currentStepIndex', 'solvedSteps', 'completed',
+                           'discoveredNodes', 'lastCommand', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(missionId);
+      }
+    }
+  }
+}
